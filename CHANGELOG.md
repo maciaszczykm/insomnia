@@ -1,0 +1,19 @@
+# Changelog
+
+What changed in each version of Insomnia, newest first. Changes that are merged but not yet
+released are listed under Unreleased.
+
+## Unreleased
+
+First release.
+
+- Keeps the Mac awake while it is turned on: a click on the large eye in its panel turns it on
+  or off. The eye in the menu bar is open while it is on and shut while it is off.
+- **Keep display on** chooses whether the display stays on too, or may sleep and lock while the
+  Mac goes on working.
+- A click on the eye with the other mouse button, or with ⌥ or ⌃ held, turns it on or off
+  without opening the panel.
+- ⌃⌥I can turn it on or off from any app. Turn that on in the settings; it is off unless you do.
+- What it was doing is remembered: on when it quit, on again when it starts.
+- The `insomnia` command: `on`, `off`, `toggle` and `status`.
+- English and Polish.
