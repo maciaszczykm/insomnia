@@ -5,6 +5,8 @@ released are listed under Unreleased.
 
 ## Unreleased
 
+## 1.0.0 — 2026-12-07
+
 First release.
 
 - Keeps the Mac awake while it is turned on: a click on the large eye in its panel turns it on
