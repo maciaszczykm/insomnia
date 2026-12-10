@@ -21,6 +21,7 @@ enum Palette {
   static let red = hex(0xF87171)
   // Amber is the colour of being awake: the open eye and its ring, a switch that is on.
   static let amber = hex(0xFBBF24)
+  static let amberLight = hex(0xFDE68A)  // where the footer's name lightens to
   static let amberMuted = hex(0xA89E85)  // the line under the eye while awake
 
   /// The panel's own fill: a little lighter at the top.
