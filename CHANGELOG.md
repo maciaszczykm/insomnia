@@ -5,6 +5,8 @@ released are listed under Unreleased.
 
 ## Unreleased
 
+## 1.2.1 — 2026-12-10
+
 - The eye in the menu bar is a little narrower and drawn with a lighter line, closer to the icons
   next to it.
 
