@@ -5,6 +5,8 @@ released are listed under Unreleased.
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-10
+
 - The bottom of the panel now matches Twinkle's: a line sets it apart, Insomnia's eye and name
   are on the left, and the settings and quit buttons are together on the right. The eye blinks
   under the pointer.
