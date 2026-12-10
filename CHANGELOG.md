@@ -5,6 +5,9 @@ released are listed under Unreleased.
 
 ## Unreleased
 
+- The eye in the menu bar is a little narrower and drawn with a lighter line, closer to the icons
+  next to it.
+
 ## 1.2.0 — 2026-12-10
 
 - The bottom of the panel now matches Twinkle's: a line sets it apart, Insomnia's eye and name
