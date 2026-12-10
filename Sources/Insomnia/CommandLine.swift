@@ -157,6 +157,7 @@ func runCommandLine() {
         var problem: Error?
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = false
+        configuration.arguments = [turnOnArgument]
         NSWorkspace.shared.openApplication(at: app, configuration: configuration) { _, error in
           problem = error
           done.signal()

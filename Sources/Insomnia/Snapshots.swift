@@ -36,7 +36,7 @@ func drawing(_ size: NSSize, _ draw: () -> Void) -> NSBitmapImageRep {
 func runDebugCommands() {
   let arguments = CommandLine.arguments
 
-  // `--snapshot <file.png> [--sample] [--off] [--no-display] [--settings [--dropdown language]] [--dark]
+  // `--snapshot <file.png> [--sample] [--off] [--no-display] [--settings [--dropdown opening|language]] [--dark]
   // [--lang pl|en]` renders the panel to an image, for checking its look without opening it.
   if let flag = arguments.firstIndex(of: "--snapshot"), arguments.count > flag + 1 {
     MainActor.assumeIsolated {
@@ -49,7 +49,7 @@ func runDebugCommands() {
       if arguments.contains("--on") { state.awake = true }
       if arguments.contains("--off") { state.awake = false }
       if arguments.contains("--no-display") { state.display = false }
-      // --dropdown language opens that setting's menu, with --settings.
+      // --dropdown opening or language opens that setting's menu, with --settings.
       var snapshotDropdown: String?
       if let at = arguments.firstIndex(of: "--dropdown"), arguments.count > at + 1 {
         snapshotDropdown = arguments[at + 1]
@@ -61,7 +61,8 @@ func runDebugCommands() {
           settings: !arguments.contains("--settings")
             ? nil
             : sample
-              ? PanelSettings(login: false, shortcut: false, language: nil, dropdown: snapshotDropdown)
+              ? PanelSettings(
+                login: false, shortcut: false, opening: .asLeft, language: nil, dropdown: snapshotDropdown)
               : PanelSettings(dropdown: snapshotDropdown)
         )
         .padding(16).background(sample ? Color.clear : Color(white: dark ? 0.08 : 0.55)))

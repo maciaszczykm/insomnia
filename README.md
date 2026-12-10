@@ -44,7 +44,8 @@ rely on that, [build it yourself](#build-from-source).
   behind it: **Keep display on**, under the eye.
 - Shows which it is in the menu bar: the eye is open while the Mac is kept awake, and shut,
   with lashes, while it is not.
-- Remembers what it was doing. If it was on when it quit, it is on again when it starts.
+- Remembers what it was doing. If it was on when it quit, it is on again when it starts. Or have
+  it always open on, or always off: **When opened** in its settings.
 - Turns on or off from any app with ⌃⌥I, once that is turned on in its settings.
 - Works from a terminal: `insomnia on`, `insomnia off`, `insomnia status`.
 - Speaks English and Polish. It follows your Mac's language unless you pick one in its settings
@@ -126,7 +127,7 @@ insomnia --help | -h | --version      print these forms, or the version
 ```
 
 The command tells the menu bar app what to do, since that is what holds the Mac awake.
-`insomnia on` opens the app if it is not running. `insomnia status` prints `off` while the app is
+`insomnia on` opens the app if it is not running, and turns it on whatever **When opened** says. `insomnia status` prints `off` while the app is
 not running, whatever it was doing when it quit.
 
 To keep the Mac awake for as long as one command runs and no longer, macOS has its own:
@@ -141,8 +142,8 @@ For completion, add this to `.zshrc` after `compinit`:
 ## What it touches
 
 Insomnia makes no network requests, reads no files of other apps, starts no other program and
-asks for no permissions. It keeps its few settings (on or off, the display's switch, the
-shortcut, the language) in its own preferences, `io.github.maciaszczykm.insomnia`.
+asks for no permissions. It keeps its few settings (on or off, the display's switch, what
+it does when opened, the shortcut, the language) in its own preferences, `io.github.maciaszczykm.insomnia`.
 
 ## License
 

@@ -15,7 +15,7 @@ import Testing
 
   @Test(arguments: [
     [], ["--snapshot", "x.png"], ["--snapshot-label", "x.png"], ["--lang", "pl"], ["--sample"], ["--on"], ["--off"],
-    ["--no-display"], ["--settings"], ["--dropdown", "language"], ["--dark"], ["-psn_0_12345"],
+    ["--no-display"], [turnOnArgument], ["--settings"], ["--dropdown", "language"], ["--dark"], ["-psn_0_12345"],
   ])
   func debugFlagsAndNothingGoOnAsTheApp(_ arguments: [String]) {
     #expect(parseCommandLine(arguments) == .notCommandLine)
