@@ -85,7 +85,7 @@ func eyeImage(open: CGFloat, size: NSSize, lineWidth: CGFloat) -> NSImage {
 /// the eye opening or shutting. Every frame has the same size, so the item never moves its
 /// neighbours, and macOS colours it like the other menu bar items.
 func menuBarFrame(open: CGFloat) -> NSImage {
-  let image = eyeImage(open: open, size: NSSize(width: 19, height: 20), lineWidth: 1.5)
+  let image = eyeImage(open: open, size: NSSize(width: 17, height: 20), lineWidth: 1.3)
   image.accessibilityDescription = tr(open > 0.5 ? "Insomnia, keeping the Mac awake" : "Insomnia, off")
   return image
 }
