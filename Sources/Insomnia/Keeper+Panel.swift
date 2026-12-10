@@ -107,6 +107,7 @@ extension Keeper {
         showSettings: { [weak self] in self?.showSettings() },
         toggleLogin: { [weak self] in self?.toggleLogin() },
         toggleShortcut: { [weak self] in self?.toggleShortcut() },
+        setWhenOpened: { [weak self] opening in self?.setWhenOpened(opening) },
         openDropdown: { [weak self] id in self?.openDropdown(id) },
         setLanguage: { [weak self] language in self?.setLanguage(language) },
         quit: { NSApp.terminate(nil) }),

@@ -18,6 +18,8 @@ struct SettingsView: View {
       ToggleLine(
         icon: "keyboard", title: tr("Shortcut"), keys: shortcutKeys,
         note: tr("Turns keeping awake on or off from any app"), on: settings.shortcut, action: actions.toggleShortcut)
+      dropdown(
+        "sunrise", tr("When opened"), note: tr("Whether Insomnia is on when it opens"), id: "opening")
       dropdown("globe", tr("Language"), id: "language")
       Text(["Insomnia", appVersion()].compactMap { $0 }.joined(separator: " "))
         .font(.system(size: 11)).foregroundStyle(Palette.muted).padding(.top, 6)
@@ -43,10 +45,16 @@ struct SettingsView: View {
     }
   }
 
-  /// What a dropdown offers, by its id. The language is the only one.
+  /// What a dropdown offers, by its id.
   private func choices(_ id: String) -> [DropdownChoice] {
+    if id == "opening" {
+      let openings: [(Opening, String)] = [(.asLeft, tr("As before")), (.on, tr("On")), (.off, tr("Off"))]
+      return openings.map { opening, label in
+        DropdownChoice(label: label, on: settings.opening == opening) { actions.setWhenOpened(opening) }
+      }
+    }
     // Each language is named in itself, so that either can be found from the other.
-    [(nil, tr("Auto")), ("en", "English"), ("pl", "Polski")].map { language, label in
+    return [(nil, tr("Auto")), ("en", "English"), ("pl", "Polski")].map { language, label in
       DropdownChoice(label: label, on: settings.language == language) { actions.setLanguage(language) }
     }
   }

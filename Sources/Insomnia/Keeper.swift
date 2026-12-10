@@ -12,6 +12,9 @@ final class PanelWindow: NSPanel {
 let turnOnNotification = Notification.Name("\(appIdentifier).on")
 let turnOffNotification = Notification.Name("\(appIdentifier).off")
 
+/// What the command opens the app with when it was not running and is to keep the Mac awake.
+let turnOnArgument = "--turn-on"
+
 final class Keeper: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var statusItem: NSStatusItem!
   var window: PanelWindow?  // set while the panel is open
@@ -38,8 +41,9 @@ final class Keeper: NSObject, NSApplicationDelegate, NSWindowDelegate {
     statusItem.button?.action = #selector(clicked)
     statusItem.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
 
-    // Pick up where it was left: awake again if it was on when it last quit.
-    apply()
+    // As the settings say: by default awake again if it was on when it last quit.
+    setAwake(
+      awakeAtStart(whenOpened(), left: keepAwake(), askedOn: CommandLine.arguments.contains(turnOnArgument)))
 
     if shortcutOn { setShortcut { [weak self] in self?.toggleAwake() } }
 

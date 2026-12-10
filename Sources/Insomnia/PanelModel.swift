@@ -31,6 +31,7 @@ struct PanelActions {
   var showSettings: () -> Void = {}  // shows the settings, or hides them
   var toggleLogin: () -> Void = {}
   var toggleShortcut: () -> Void = {}
+  var setWhenOpened: (Opening) -> Void = { _ in }
   var openDropdown: (String?) -> Void = { _ in }  // opens a setting's menu by its id, or puts it away
   var setLanguage: (String?) -> Void = { _ in }
   var quit: () -> Void = {}
@@ -40,6 +41,7 @@ struct PanelActions {
 struct PanelSettings {
   var login = SMAppService.mainApp.status == .enabled
   var shortcut = shortcutOn
+  var opening = whenOpened()
   var language = pickedLanguage  // nil follows the Mac
   var dropdown: String? = nil  // the id of the setting whose menu is open
 }

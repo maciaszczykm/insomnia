@@ -8,8 +8,8 @@ A macOS menu bar app that keeps the Mac from going to sleep while it is turned o
 - `Package.swift`: the Swift package; one executable target, `Insomnia`.
 - `Sources/Insomnia/`: the app and the `insomnia` command line.
   - `main.swift`: the entry point; the only file with top-level statements.
-  - `Settings.swift`: where the settings are kept, and the two that say what the app does: on or
-    off, and whether the display is kept on.
+  - `Settings.swift`: where the settings are kept, and the ones that say what the app does: on or
+    off, whether the display is kept on, and what it does when opened.
   - `Awake.swift`: keeping the Mac awake: which power assertion the settings ask for, and
     `PowerHold`, which holds it. Taking and giving back an assertion come in from outside, so
     that tests keep no Mac awake.
@@ -82,7 +82,7 @@ the installed release, so do not check a change with it.
   is on, as `PreventUserIdleDisplaySleep` or, with the display's switch off,
   `PreventUserIdleSystemSleep`, and gone when it is turned off or quits.
 - `just snapshot <file.png> [--sample] [--on] [--off] [--no-display] [--dark] [--lang pl|en]
-  [--settings [--dropdown language]]` renders the panel: `--on` and `--off` show it turned on or
+  [--settings [--dropdown opening|language]]` renders the panel: `--on` and `--off` show it turned on or
   off, `--no-display` with the display's switch off, `--settings` the settings, `--dropdown` with
   their menu open, `--dark` a dark backdrop in place of the grey one. Without `--sample` it shows
   this Mac's own settings.

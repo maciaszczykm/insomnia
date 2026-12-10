@@ -1,4 +1,4 @@
-// Where the app's settings are kept, and the two that say what it does.
+// Where the app's settings are kept, and the ones that say what it does.
 
 import Foundation
 
@@ -34,4 +34,21 @@ let keepDisplayOnKey = "KeepDisplayOn"
 
 func keepDisplayOn(in source: SettingsSource = settings) -> Bool {
   source.object(forKey: keepDisplayOnKey) as? Bool ?? true
+}
+
+/// What Insomnia does when it opens: comes back as it was left, or is on or off whatever that was.
+enum Opening: String {
+  case asLeft, on, off
+}
+
+let whenOpenedKey = "WhenOpened"
+
+func whenOpened(in source: SettingsSource = settings) -> Opening {
+  (source.object(forKey: whenOpenedKey) as? String).flatMap(Opening.init) ?? .asLeft
+}
+
+/// Whether to keep the Mac awake from the start. `left` is how Insomnia was left; `askedOn`, that
+/// `insomnia on` opened it, which wins over the setting.
+func awakeAtStart(_ opening: Opening, left: Bool, askedOn: Bool) -> Bool {
+  askedOn || opening == .on || (opening == .asLeft && left)
 }

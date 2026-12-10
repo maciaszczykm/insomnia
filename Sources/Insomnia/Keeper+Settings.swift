@@ -25,6 +25,12 @@ extension Keeper {
     statusItem.button?.image = menuBarFrame(open: eyeOpen)  // what VoiceOver says of it is in the language too
   }
 
+  /// Picks what Insomnia does the next time it opens; what it does now stays.
+  func setWhenOpened(_ opening: Opening) {
+    settings.set(opening.rawValue, forKey: whenOpenedKey)
+    render()
+  }
+
   /// Turns ⌃⌥I on or off. If another app holds those keys, it stays off and says so.
   func toggleShortcut() {
     let on = !shortcutOn
