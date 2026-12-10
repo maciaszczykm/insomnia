@@ -1,5 +1,5 @@
 // The panel: the large eye that turns Insomnia on and off, the display's chip, the settings if
-// they are open, and the footer's two buttons.
+// they are open, and the footer: the app's name and its two buttons.
 
 import AppKit
 import SwiftUI
@@ -95,6 +95,37 @@ struct DisplayChip: View {
   }
 }
 
+/// Insomnia's eye and name, for the footer, in amber that lightens along the name. It is the app's
+/// mark rather than its state, so it is the same whether Insomnia is on or off. Under the pointer
+/// the eye blinks once. Nothing moves when Reduce Motion is on.
+struct InsomniaLogo: View {
+  @ViewState private var startedAt: Date? = nil  // set while the blink plays
+  private static let duration = 0.45
+
+  var body: some View {
+    TimelineView(.animation(paused: startedAt == nil)) { context in
+      let played = startedAt.map { min(max(context.date.timeIntervalSince($0) / Self.duration, 0), 1) } ?? 0
+      HStack(spacing: 5) {
+        EyeView(open: 1 - sin(.pi * played), side: 16)
+        Text("Insomnia").font(.system(size: 13, weight: .medium))
+      }
+    }
+    .foregroundStyle(
+      LinearGradient(colors: [Palette.amber, Palette.amberLight], startPoint: .leading, endPoint: .trailing)
+    )
+    .contentShape(Rectangle())
+    .onHover { inside in
+      guard inside, startedAt == nil, panelMoves else { return }
+      let start = Date()
+      startedAt = start
+      // It plays to its end even if the pointer leaves, then rests until the next visit.
+      DispatchQueue.main.asyncAfter(deadline: .now() + Self.duration + 0.05) {
+        if startedAt == start { startedAt = nil }
+      }
+    }
+  }
+}
+
 struct PanelView: View {
   let state: PanelState
   let actions: PanelActions
@@ -117,18 +148,22 @@ struct PanelView: View {
       DisplayChip(state: state, action: actions.toggleDisplay)
         .frame(maxWidth: .infinity).padding(.top, 12).padding(.bottom, 6)
 
+      Rectangle().fill(Palette.rule).frame(height: 0.5).padding(.top, 6)
       if let settings {
-        Rectangle().fill(Palette.rule).frame(height: 0.5).padding(.top, 6)
         SettingsView(settings: settings, actions: actions).zIndex(1)  // an open menu may reach over the footer
+        Rectangle().fill(Palette.rule).frame(height: 0.5).padding(.top, 6)
       }
-      HStack(spacing: 0) {
-        IconButton(
-          symbol: settings == nil ? "gearshape" : "xmark",
-          help: tr(settings == nil ? "Settings (⌘,)" : "Close Settings"), action: actions.showSettings)
+      HStack(spacing: 10) {
+        InsomniaLogo()
         Spacer(minLength: 0)
-        IconButton(symbol: "power", help: tr("Quit Insomnia"), action: actions.quit)
+        HStack(spacing: 2) {
+          IconButton(
+            symbol: settings == nil ? "gearshape" : "xmark",
+            help: tr(settings == nil ? "Settings (⌘,)" : "Close Settings"), action: actions.showSettings)
+          IconButton(symbol: "power", help: tr("Quit Insomnia"), action: actions.quit)
+        }
       }
-      .padding(.horizontal, 2).padding(.top, 4)
+      .padding(.leading, 6).padding(.trailing, 2).padding(.top, 6)
     }
     .padding(8)
     .frame(width: 264)

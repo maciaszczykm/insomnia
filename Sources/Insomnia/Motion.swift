@@ -1,4 +1,5 @@
 // The panel's motion: the eye that opens and shuts, and the light around it that breathes.
+// The footer's blink is with its logo, in PanelView.swift.
 
 import AppKit
 import SwiftUI
