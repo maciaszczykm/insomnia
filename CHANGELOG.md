@@ -5,6 +5,8 @@ released are listed under Unreleased.
 
 ## Unreleased
 
+## 1.1.0 — 2026-12-10
+
 - **When opened**, a new setting, chooses what Insomnia does when it opens: comes back as you
   left it, as before, or is always on, or always off. `insomnia on` still turns it on.
 
