@@ -9,8 +9,10 @@ struct SettingsView: View {
   let settings: PanelSettings
   let actions: PanelActions
   @ViewState private var backHovered = false
+  @Environment(\.colorScheme) private var scheme
 
   var body: some View {
+    let theme = Theme.forScheme(scheme)
     VStack(alignment: .leading, spacing: 2) {
       HStack(spacing: 8) {
         Button(action: actions.showSettings) {
@@ -18,7 +20,7 @@ struct SettingsView: View {
             Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold))
             Text(tr("Settings")).font(.system(size: 13, weight: .semibold))
           }
-          .foregroundStyle(backHovered ? Palette.amber : Palette.text)
+          .foregroundStyle(backHovered ? theme.accent : theme.text)
           .padding(.horizontal, 4).padding(.vertical, 3)
           .contentShape(Rectangle())
         }
@@ -27,14 +29,15 @@ struct SettingsView: View {
         .help(tr("Close Settings"))
         Spacer(minLength: 0)
         if let version = appVersion() {
-          Text("v\(version)").font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.label)
+          Text("v\(version)").font(.system(size: 11, weight: .medium)).foregroundStyle(theme.label)
             .padding(.horizontal, 7).padding(.vertical, 2)
-            .background(Palette.surface, in: Capsule())
+            .background(theme.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(theme.surfaceBorder, lineWidth: 0.5))
         }
       }
       .padding(.horizontal, 2).padding(.bottom, 4)
 
-      Rectangle().fill(Palette.rule).frame(height: 0.5).padding(.bottom, 4)
+      Rectangle().fill(theme.rule).frame(height: 0.5).padding(.bottom, 4)
 
       ToggleLine(
         icon: "person.crop.circle", title: tr("Open at login"), on: settings.login, action: actions.toggleLogin)
@@ -43,6 +46,7 @@ struct SettingsView: View {
         note: tr("Turns keeping awake on or off from any app"), on: settings.shortcut, action: actions.toggleShortcut)
       dropdown(
         "sunrise", tr("When opened"), note: tr("Whether Insomnia is on when it opens"), id: "opening")
+      dropdown("circle.lefthalf.filled", tr("Appearance"), id: "appearance")
       dropdown("globe", tr("Language"), id: "language")
     }
     .padding(.top, 2).padding(.bottom, 2)
@@ -73,6 +77,12 @@ struct SettingsView: View {
       let openings: [(Opening, String)] = [(.asLeft, tr("As before")), (.on, tr("On")), (.off, tr("Off"))]
       return openings.map { opening, label in
         DropdownChoice(label: label, on: settings.opening == opening) { actions.setWhenOpened(opening) }
+      }
+    }
+    if id == "appearance" {
+      let themes: [(AppAppearance, String)] = [(.system, tr("System")), (.dark, tr("Dark")), (.light, tr("Light"))]
+      return themes.map { appearance, label in
+        DropdownChoice(label: label, on: settings.appearance == appearance) { actions.setAppearance(appearance) }
       }
     }
     // Each language is named in itself, so that either can be found from the other.

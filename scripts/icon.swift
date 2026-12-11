@@ -7,12 +7,12 @@ import AppKit
 /// The open eye across the width of `rect`: two lids around a pupil, as the menu bar draws it.
 func drawEye(in rect: NSRect, lineWidth: CGFloat) {
   let half = (rect.width - lineWidth) / 2
-  let bow = half * 0.85
+  let bow = half * 0.78
   let centre = NSPoint(x: rect.midX, y: rect.midY)
   let left = NSPoint(x: centre.x - half, y: centre.y)
   let right = NSPoint(x: centre.x + half, y: centre.y)
   func controls(_ height: CGFloat) -> (NSPoint, NSPoint) {
-    (NSPoint(x: left.x + half * 0.5, y: centre.y + height), NSPoint(x: right.x - half * 0.5, y: centre.y + height))
+    (NSPoint(x: left.x + half * 0.42, y: centre.y + height), NSPoint(x: right.x - half * 0.42, y: centre.y + height))
   }
   let lower = controls(-bow)
   let upper = controls(bow)
@@ -24,7 +24,7 @@ func drawEye(in rect: NSRect, lineWidth: CGFloat) {
   lids.lineWidth = lineWidth
   lids.lineJoinStyle = .round
   lids.stroke()
-  let radius = half * 0.38
+  let radius = half * 0.33
   NSBezierPath(ovalIn: NSRect(x: centre.x - radius, y: centre.y - radius, width: 2 * radius, height: 2 * radius))
     .fill()
 }

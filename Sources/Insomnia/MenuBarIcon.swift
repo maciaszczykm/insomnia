@@ -22,13 +22,13 @@ func curvePoint(_ start: NSPoint, _ control1: NSPoint, _ control2: NSPoint, _ en
 func drawEye(in rect: NSRect, open: CGFloat, lineWidth: CGFloat) {
   let open = min(max(open, 0), 1)
   let half = (rect.width - lineWidth) / 2
-  let bow = half * 0.85  // how far a lid's control points stand off the line between the corners
+  let bow = half * 0.78  // how far a lid's control points stand off the line between the corners
   // A shut eye is all below that line, so it is drawn a little higher to stay in the middle.
   let centre = NSPoint(x: rect.midX, y: rect.midY + (1 - open) * bow * 0.3)
   let left = NSPoint(x: centre.x - half, y: centre.y)
   let right = NSPoint(x: centre.x + half, y: centre.y)
   func controls(_ height: CGFloat) -> (NSPoint, NSPoint) {
-    (NSPoint(x: left.x + half * 0.5, y: centre.y + height), NSPoint(x: right.x - half * 0.5, y: centre.y + height))
+    (NSPoint(x: left.x + half * 0.42, y: centre.y + height), NSPoint(x: right.x - half * 0.42, y: centre.y + height))
   }
   let lower = controls(-bow)
   let upper = controls(bow * (2 * open - 1))
@@ -45,7 +45,7 @@ func drawEye(in rect: NSRect, open: CGFloat, lineWidth: CGFloat) {
   if open > 0 {
     NSGraphicsContext.saveGraphicsState()
     lids.addClip()
-    let radius = half * 0.38
+    let radius = half * 0.33
     NSBezierPath(ovalIn: NSRect(x: centre.x - radius, y: centre.y - radius, width: 2 * radius, height: 2 * radius))
       .fill()
     NSGraphicsContext.restoreGraphicsState()

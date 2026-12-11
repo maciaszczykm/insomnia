@@ -67,4 +67,13 @@ import Testing
     let forever = PanelState(awake: true, display: true, duration: .forever, remaining: 1800)
     #expect(forever.progress == nil)
   }
+
+  @Test func appearanceFollowsSystemUnlessPicked() {
+    #expect(appAppearance(in: [String: Any]()) == .system)
+    #expect(appAppearance(in: [appearanceKey: "dark"]) == .dark)
+    #expect(appAppearance(in: [appearanceKey: "light"]) == .light)
+    #expect(appAppearance(in: [appearanceKey: "system"]) == .system)
+    #expect(appAppearance(in: [appearanceKey: "auto"]) == .system)
+    #expect(appAppearance(in: [appearanceKey: 42]) == .system)
+  }
 }

@@ -41,6 +41,9 @@ func runDebugCommands() {
   if let flag = arguments.firstIndex(of: "--snapshot"), arguments.count > flag + 1 {
     MainActor.assumeIsolated {
       let dark = arguments.contains("--dark")
+      let light = arguments.contains("--light")
+      let snapshotAppearance: AppAppearance = light ? .light : .dark
+      let forcedScheme: ColorScheme = light ? .light : .dark
       // --sample is for a picture that can be published: Insomnia turned on, and the settings as
       // they come, whatever this Mac's are.
       let sample = arguments.contains("--sample")
@@ -56,7 +59,7 @@ func runDebugCommands() {
         state.duration = duration
         if state.awake { state.remaining = total * 0.72 }
       }
-      // --dropdown opening or language opens that setting's menu, with --settings.
+      // --dropdown opening, appearance, or language opens that setting's menu, with --settings.
       var snapshotDropdown: String?
       if let at = arguments.firstIndex(of: "--dropdown"), arguments.count > at + 1 {
         snapshotDropdown = arguments[at + 1]
@@ -64,12 +67,13 @@ func runDebugCommands() {
       stillPanel = true  // a picture shows the panel at rest
       let renderer = ImageRenderer(
         content: PanelView(
-          state: state, actions: PanelActions(),
+          state: state, actions: PanelActions(), appearance: snapshotAppearance, forcedScheme: forcedScheme,
           settings: !arguments.contains("--settings")
             ? nil
             : sample
               ? PanelSettings(
-                login: false, shortcut: false, opening: .asLeft, language: nil, dropdown: snapshotDropdown)
+                login: false, shortcut: false, opening: .asLeft, appearance: .system, language: nil,
+                dropdown: snapshotDropdown)
               : PanelSettings(dropdown: snapshotDropdown)
         )
         .padding(16).background(sample ? Color.clear : Color(white: dark ? 0.08 : 0.55)))

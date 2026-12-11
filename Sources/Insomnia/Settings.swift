@@ -53,6 +53,17 @@ func awakeAtStart(_ opening: Opening, left: Bool, askedOn: Bool) -> Bool {
   askedOn || opening == .on || (opening == .asLeft && left)
 }
 
+/// The panel's appearance: follow macOS, or stay dark or light.
+enum AppAppearance: String, Equatable {
+  case system, dark, light
+}
+
+let appearanceKey = "Appearance"
+
+func appAppearance(in source: SettingsSource = settings) -> AppAppearance {
+  (source.object(forKey: appearanceKey) as? String).flatMap(AppAppearance.init) ?? .system
+}
+
 /// How long to keep the Mac awake when turned on from the panel.
 enum AwakeDuration: String, CaseIterable, Equatable {
   case forever = "forever"

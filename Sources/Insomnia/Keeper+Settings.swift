@@ -31,6 +31,13 @@ extension Keeper {
     render()
   }
 
+  /// Picks the panel's appearance: system, dark, or light.
+  func setAppearance(_ appearance: AppAppearance) {
+    settings.set(appearance.rawValue, forKey: appearanceKey)
+    applyWindowAppearance()
+    render()
+  }
+
   /// Turns ⌃⌥I on or off. If another app holds those keys, it stays off and says so.
   func toggleShortcut() {
     let on = !shortcutOn

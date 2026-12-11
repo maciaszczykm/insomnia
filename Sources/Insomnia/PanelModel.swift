@@ -25,6 +25,15 @@ struct PanelState: Equatable {
       + tr("Closing the lid still puts a MacBook to sleep.")
   }
 
+  /// Short status line shown in the pill beneath the eye.
+  var statusPill: String {
+    guard awake else { return "\(title) · \(tr("Sleeps as usual"))" }
+    if let remaining, duration.seconds != nil {
+      return "\(title) · \(formatRemaining(remaining))"
+    }
+    return "\(title) · \(tr(display ? "Mac & display" : "Mac only"))"
+  }
+
   /// What that means for the Mac, in a line.
   var note: String {
     guard awake else { return tr("Your Mac sleeps as usual") }
@@ -45,6 +54,7 @@ struct PanelActions {
   var toggleLogin: () -> Void = {}
   var toggleShortcut: () -> Void = {}
   var setWhenOpened: (Opening) -> Void = { _ in }
+  var setAppearance: (AppAppearance) -> Void = { _ in }
   var openDropdown: (String?) -> Void = { _ in }  // opens a setting's menu by its id, or puts it away
   var setLanguage: (String?) -> Void = { _ in }
   var quit: () -> Void = {}
@@ -55,6 +65,7 @@ struct PanelSettings {
   var login = SMAppService.mainApp.status == .enabled
   var shortcut = shortcutOn
   var opening = whenOpened()
+  var appearance = appAppearance()
   var language = pickedLanguage  // nil follows the Mac
   var dropdown: String? = nil  // the id of the setting whose menu is open
 }

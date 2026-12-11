@@ -93,4 +93,23 @@ import Testing
       #expect(formatRemaining(10) == "pozostało 1m")
     }
   }
+
+  @Test func statusPillIsWordedInTheLanguage() {
+    let awakeBoth = PanelState(awake: true, display: true)
+    let awakeMac = PanelState(awake: true, display: false)
+    let timed = PanelState(awake: true, display: true, duration: .hour1, remaining: 43 * 60)
+    let off = PanelState(awake: false, display: true)
+    inLanguage(polish: false) {
+      #expect(awakeBoth.statusPill == "Awake · Mac & display")
+      #expect(awakeMac.statusPill == "Awake · Mac only")
+      #expect(timed.statusPill == "Awake · 43m left")
+      #expect(off.statusPill == "Off · Sleeps as usual")
+    }
+    inLanguage(polish: true) {
+      #expect(awakeBoth.statusPill == "Czuwa · Mac i ekran")
+      #expect(awakeMac.statusPill == "Czuwa · tylko Mac")
+      #expect(timed.statusPill == "Czuwa · pozostało 43m")
+      #expect(off.statusPill == "Wyłączona · Zasypia jak zwykle")
+    }
+  }
 }
