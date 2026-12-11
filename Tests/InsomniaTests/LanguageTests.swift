@@ -76,4 +76,21 @@ import Testing
       #expect(menuBarFrame(open: 0).accessibilityDescription == "Insomnia, wyłączona")
     }
   }
+
+  @Test func timedAwakeNoteIsWordedInTheLanguage() {
+    let both = PanelState(awake: true, display: true, duration: .hour1, remaining: 43 * 60)
+    let macOnly = PanelState(awake: true, display: false, duration: .hours2, remaining: 98 * 60)
+    inLanguage(polish: false) {
+      #expect(both.note == "43m left · Mac & display")
+      #expect(macOnly.note == "1h 38m left · Mac only")
+      #expect(formatRemaining(60 * 60) == "1h left")
+      #expect(formatRemaining(10) == "1m left")
+    }
+    inLanguage(polish: true) {
+      #expect(both.note == "pozostało 43m · Mac i ekran")
+      #expect(macOnly.note == "pozostało 1h 38m · tylko Mac")
+      #expect(formatRemaining(60 * 60) == "pozostało 1h")
+      #expect(formatRemaining(10) == "pozostało 1m")
+    }
+  }
 }

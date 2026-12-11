@@ -23,8 +23,39 @@ extension Keeper {
   }
 
   func setAwake(_ awake: Bool) {
+    if !awake {
+      clearAwakeTimer()
+      awakeDuration = .forever
+    } else if awakeUntil == nil {
+      awakeDuration = .forever
+    }
     settings.set(awake, forKey: keepAwakeKey)
     apply()
+  }
+
+  /// Picks a duration from the panel: turns Insomnia on if it was off, and starts or clears the
+  /// countdown timer.
+  func selectDuration(_ duration: AwakeDuration) {
+    clearAwakeTimer()
+    awakeDuration = duration
+    if let seconds = duration.seconds {
+      awakeUntil = Date().addingTimeInterval(seconds)
+      let timer = Timer(timeInterval: seconds, repeats: false) { [weak self] _ in
+        self?.setAwake(false)
+      }
+      RunLoop.main.add(timer, forMode: .common)
+      awakeTimer = timer
+    }
+    settings.set(true, forKey: keepAwakeKey)
+    apply()
+    syncPanelRefreshTimer()
+  }
+
+  func clearAwakeTimer() {
+    awakeTimer?.invalidate()
+    awakeTimer = nil
+    awakeUntil = nil
+    syncPanelRefreshTimer()
   }
 
   func toggleDisplay() {
@@ -36,6 +67,8 @@ extension Keeper {
   /// refuses, Insomnia goes back to off and says so.
   func apply() {
     if !power.hold(wantedHold(awake: keepAwake(), display: keepDisplayOn())) {
+      clearAwakeTimer()
+      awakeDuration = .forever
       settings.set(false, forKey: keepAwakeKey)
       power.hold(nil)
       let alert = NSAlert()

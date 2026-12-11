@@ -51,4 +51,20 @@ import Testing
     let info = try #require(NSDictionary(contentsOf: plist))
     #expect(info["CFBundleIdentifier"] as? String == appIdentifier)
   }
+
+  @Test func durationPresetsHaveExpectedSpansAndProgress() {
+    #expect(AwakeDuration.forever.seconds == nil)
+    #expect(AwakeDuration.minutes30.seconds == 1800)
+    #expect(AwakeDuration.hour1.seconds == 3600)
+    #expect(AwakeDuration.hours2.seconds == 7200)
+
+    let timed = PanelState(awake: true, display: true, duration: .hour1, remaining: 1800)
+    #expect(timed.progress == 0.5)
+
+    let off = PanelState(awake: false, display: true, duration: .hour1, remaining: 1800)
+    #expect(off.progress == nil)
+
+    let forever = PanelState(awake: true, display: true, duration: .forever, remaining: 1800)
+    #expect(forever.progress == nil)
+  }
 }

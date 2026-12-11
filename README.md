@@ -37,11 +37,12 @@ rely on that, [build it yourself](#build-from-source).
 ## Features
 
 - Keeps the Mac awake while it is turned on: click the eye in the menu bar, then the large eye
-  in the panel.
+  in the panel, or pick a timed preset (**∞**, **30m**, **1h**, **2h**) to turn off automatically
+  with a live countdown ring.
 - Turns on or off without opening the panel: click the eye with the other mouse button, or with
   ⌥ or ⌃ held.
 - Keeps the display on as well, or leaves it to sleep and lock while the Mac goes on working
-  behind it: **Keep display on**, under the eye.
+  behind it: **Keep display on**, under the duration pills.
 - Shows which it is in the menu bar: the eye is open while the Mac is kept awake, and shut,
   with lashes, while it is not.
 - Remembers what it was doing. If it was on when it quit, it is on again when it starts. Or have
