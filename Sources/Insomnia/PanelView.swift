@@ -1,5 +1,5 @@
-// The panel: the large eye that turns Insomnia on and off, the duration pills, the display's
-// toggle, or the compact settings pane, and the footer: the app's name and its buttons.
+// The panel: Warm Amber Glass (Dark & Light) with top-right action pill, large eye orb with
+// inline status pill, floating duration pills, display toggle, or compact settings pane.
 
 import AppKit
 import SwiftUI
@@ -7,29 +7,40 @@ import SwiftUI
 /// Native macOS translucent backdrop for the live panel. Skipped in snapshots because
 /// `ImageRenderer` cannot draw `NSViewRepresentable`.
 struct VisualEffectBackground: NSViewRepresentable {
+  let appearance: AppAppearance
+
   func makeNSView(context: Context) -> NSVisualEffectView {
     let view = NSVisualEffectView()
-    view.material = .hudWindow
+    view.material = .popover
     view.blendingMode = .behindWindow
     view.state = .active
-    view.appearance = NSAppearance(named: .darkAqua)
+    applyAppearance(to: view)
     return view
   }
 
-  func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
+  func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
+    applyAppearance(to: nsView)
+  }
+
+  private func applyAppearance(to view: NSVisualEffectView) {
+    switch appearance {
+    case .system: view.appearance = nil
+    case .dark: view.appearance = NSAppearance(named: .darkAqua)
+    case .light: view.appearance = NSAppearance(named: .aqua)
+    }
+  }
 }
 
 /// Subtle tactile press compression for the hero eye button.
 struct EyePressStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
-      .scaleEffect(configuration.isPressed && panelMoves ? 0.97 : 1)
+      .scaleEffect(configuration.isPressed && panelMoves ? 0.96 : 1)
       .animation(panelMoves ? .easeOut(duration: 0.12) : nil, value: configuration.isPressed)
   }
 }
 
-/// The eye, anywhere between shut (0) and open (1), in the colour of its surroundings. Given
-/// an animation, it opens or shuts frame by frame.
+/// The eye, anywhere between shut (0) and open (1), in the colour of its surroundings.
 struct EyeView: View, Animatable {
   var open: CGFloat
   var side: CGFloat = 34
@@ -40,14 +51,14 @@ struct EyeView: View, Animatable {
   }
 
   var body: some View {
-    Image(nsImage: eyeImage(open: open, size: NSSize(width: side, height: side), lineWidth: side * 0.075))
+    Image(nsImage: eyeImage(open: open, size: NSSize(width: side, height: side), lineWidth: side * 0.056))
       .renderingMode(.template)
   }
 }
 
-/// The large eye that turns Insomnia on and off, with what it is doing written under it. While
-/// the Mac is kept awake it is open and lit in an amber ring; during a timed session, the ring
-/// becomes a live countdown arc.
+/// The large eye orb that turns Insomnia on and off, paired with a compact inline status pill.
+/// Timed mode uses the exact same 1.75pt ring thickness and diameter over a warm amber track so
+/// switching between ∞ and timed feels seamless.
 struct AwakeEye: View {
   let state: PanelState
   let action: () -> Void
@@ -55,6 +66,7 @@ struct AwakeEye: View {
   @ViewState private var animFrom: CGFloat = 0
   @ViewState private var animTo: CGFloat = 0
   @ViewState private var animStart: Date? = nil
+  @Environment(\.colorScheme) private var scheme
   private static let duration = 0.32
 
   /// The eye's openness (0 shut to 1 open) at `date`, smoothly eased while switching state.
@@ -66,54 +78,66 @@ struct AwakeEye: View {
   }
 
   var body: some View {
+    let theme = Theme.forScheme(scheme)
     Button(action: action) {
       VStack(spacing: 0) {
         TimelineView(.animation(paused: animStart == nil)) { context in
-          EyeView(open: openness(at: context.date), side: 50)
+          EyeView(open: openness(at: context.date), side: 56)
         }
-        .foregroundStyle(state.awake ? Palette.amber : hovered ? Palette.key : Palette.label)
+        .foregroundStyle(state.awake ? theme.eyeAwake : hovered ? theme.text : theme.eyeOff)
         .animation(turning, value: state.awake)
-        .frame(width: 92, height: 92)
+        .frame(width: 94, height: 94)
         .background {
           ZStack {
             if hovered {
-              Circle().fill(Palette.lit)
+              Circle().fill(theme.orbHoverOffFill)
             } else {
-              Circle().fill(Palette.eyeOffFill)
+              Circle().fill(theme.orbOffFill)
             }
-            Circle().fill(Palette.eyeTint).opacity(state.awake ? 1 : 0)
+            Circle().fill(theme.orbAwakeFill).opacity(state.awake ? 1 : 0)
           }
           .animation(turning, value: state.awake)
         }
         .overlay {
           ZStack {
-            Circle().strokeBorder(Color.white.opacity(0.11), lineWidth: 1)
+            Circle().strokeBorder(theme.orbBorderOff, lineWidth: 1.25)
               .opacity(state.awake ? 0 : 1)
             if let progress = state.progress {
               ZStack {
-                Circle().strokeBorder(Palette.amber.opacity(0.18), lineWidth: 2)
+                Circle().strokeBorder(theme.arcTrack, lineWidth: 1.75)
                 Circle()
                   .trim(from: 0, to: progress)
-                  .stroke(Palette.amber, style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                  .stroke(theme.orbBorderAwake, style: StrokeStyle(lineWidth: 1.75, lineCap: .round))
                   .rotationEffect(.degrees(-90))
-                  .padding(1.1)
+                  .padding(0.875)
               }
             } else {
-              Circle().strokeBorder(Palette.eyeOutline, lineWidth: 1.5)
+              Circle().strokeBorder(theme.orbBorderAwake, lineWidth: 1.75)
                 .opacity(state.awake ? 1 : 0)
             }
           }
           .animation(turning, value: state.awake)
         }
-        .modifier(Breathing(color: Palette.amber.opacity(0.35), radius: 8, on: state.awake))
+        .modifier(Breathing(color: theme.glowColor, radius: 9, on: state.awake))
         .scaleEffect(hovered && panelMoves ? 1.03 : 1)
         .animation(panelMoves ? .easeOut(duration: 0.15) : nil, value: hovered)
-        .padding(.top, 12).padding(.bottom, 12)
-        Text(state.title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.text)
-        Text(state.note).font(.system(size: 11.5))
-          .foregroundStyle(state.awake ? Palette.amberMuted : Palette.muted)
-          .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-          .padding(.top, 2)
+        .padding(.top, 18).padding(.bottom, 14)
+
+        // Inline status pill
+        HStack(spacing: 6) {
+          Circle()
+            .fill(state.awake ? theme.dotAwake : theme.dotOff)
+            .frame(width: 6, height: 6)
+            .shadow(color: state.awake ? theme.dotAwake.opacity(0.75) : .clear, radius: 3)
+          Text(state.statusPill)
+            .font(.system(size: 11.5, weight: .medium))
+            .foregroundStyle(state.awake ? theme.accentMuted : theme.muted)
+        }
+        .padding(.horizontal, 12).frame(height: 24)
+        .background(state.awake ? theme.statusBgAwake : theme.statusBgOff, in: Capsule())
+        .overlay {
+          Capsule().strokeBorder(state.awake ? theme.statusBorderAwake : theme.statusBorderOff, lineWidth: 1)
+        }
       }
       .frame(maxWidth: .infinity)
       .contentShape(Rectangle())
@@ -141,13 +165,13 @@ struct AwakeEye: View {
   }
 }
 
-/// Quick duration presets under the eye: indefinitely, or for a set span.
+/// Minimal floating duration presets: only the selected preset floats in a glass capsule.
 struct DurationBar: View {
   let state: PanelState
   let select: (AwakeDuration) -> Void
 
   var body: some View {
-    HStack(spacing: 5) {
+    HStack(spacing: 6) {
       ForEach(AwakeDuration.allCases, id: \.self) { duration in
         DurationPill(
           duration: duration, selected: state.duration == duration, awake: state.awake
@@ -165,6 +189,7 @@ private struct DurationPill: View {
   let awake: Bool
   let action: () -> Void
   @ViewState private var hovered = false
+  @Environment(\.colorScheme) private var scheme
 
   private var helpText: String {
     switch duration {
@@ -176,19 +201,20 @@ private struct DurationPill: View {
   }
 
   var body: some View {
+    let theme = Theme.forScheme(scheme)
     let lit = selected && awake
-    let foreground = lit ? Palette.amber : (selected || hovered) ? Palette.text : Palette.label
+    let foreground = lit ? theme.durActiveAwakeText : (selected || hovered) ? theme.text : theme.muted
     let background =
       lit
-      ? Palette.amber.opacity(0.14)
-      : selected ? Color.white.opacity(0.09) : hovered ? Palette.rowHover : Color.clear
-    let stroke = lit ? Palette.amber.opacity(0.45) : selected ? Color.white.opacity(0.16) : Color.white.opacity(0.08)
+      ? theme.durActiveAwakeBg
+      : selected ? theme.durActiveOffBg : hovered ? theme.rowHover : Color.clear
+    let stroke = lit ? theme.durActiveAwakeBorder : selected ? theme.durActiveOffBorder : Color.clear
 
     Button(action: action) {
       Text(duration.label)
-        .font(.system(size: 11, weight: selected ? .semibold : .regular))
+        .font(.system(size: 11.5, weight: selected ? .semibold : .medium))
         .foregroundStyle(foreground)
-        .padding(.horizontal, 10).frame(height: 22)
+        .padding(.horizontal, 11).frame(height: 24)
         .background(background, in: Capsule())
         .overlay { Capsule().strokeBorder(stroke, lineWidth: 1) }
         .contentShape(Capsule())
@@ -199,29 +225,30 @@ private struct DurationPill: View {
   }
 }
 
-/// The display's switch, as a compact pill under the duration bar. Dimmed while Insomnia is off
-/// so it is clear nothing is currently held awake.
+/// Full-width pill toggle for keeping the display on. Dimmed while Insomnia is off so it is clear
+/// nothing is currently held awake.
 struct DisplayChip: View {
   let state: PanelState
   let action: () -> Void
   @ViewState private var hovered = false
+  @Environment(\.colorScheme) private var scheme
 
   var body: some View {
+    let theme = Theme.forScheme(scheme)
     let lit = state.awake && state.display
     Button(action: action) {
-      HStack(spacing: 7) {
-        Image(systemName: "display").font(.system(size: 11.5, weight: .medium))
-          .foregroundStyle(lit ? Palette.amber : Palette.label)
+      HStack(spacing: 8) {
+        Image(systemName: "display").font(.system(size: 12, weight: .medium))
+          .foregroundStyle(lit ? theme.dispLitIcon : theme.muted)
         Text(tr("Keep display on")).font(.system(size: 12))
-          .foregroundStyle(lit ? Palette.amberLight : Palette.key)
-        Switch(on: state.display, scale: 0.78, active: state.awake)
+          .foregroundStyle(lit ? theme.dispLitText : theme.key)
+        Spacer(minLength: 0)
+        Switch(on: state.display, scale: 0.82, active: state.awake)
       }
-      .padding(.leading, 10).padding(.trailing, 6).frame(height: 28)
-      .background(
-        lit ? Palette.amber.opacity(0.11) : hovered ? Palette.rowHover : Color.white.opacity(0.04), in: Capsule()
-      )
+      .padding(.leading, 12).padding(.trailing, 8).frame(height: 34)
+      .background(lit ? theme.dispLitBg : hovered ? theme.rowHover : theme.dispBg, in: Capsule())
       .overlay {
-        Capsule().strokeBorder(lit ? Palette.amber.opacity(0.40) : Color.white.opacity(0.10), lineWidth: 1)
+        Capsule().strokeBorder(lit ? theme.dispLitBorder : theme.dispBorder, lineWidth: 1)
       }
       .opacity(state.awake ? 1 : (hovered ? 0.85 : 0.52))
       .contentShape(Capsule())
@@ -232,33 +259,28 @@ struct DisplayChip: View {
   }
 }
 
-/// Insomnia's eye and name, for the footer. Warm amber while awake, softer while off so it does
-/// not compete with the muted off state. Under the pointer the eye blinks once.
+/// Insomnia's eye and name, shown in the Settings footer. Under the pointer the eye blinks once.
 struct InsomniaLogo: View {
   var awake = true
   @ViewState private var startedAt: Date? = nil  // set while the blink plays
+  @Environment(\.colorScheme) private var scheme
   private static let duration = 0.45
 
   var body: some View {
+    let theme = Theme.forScheme(scheme)
     TimelineView(.animation(paused: startedAt == nil)) { context in
       let played = startedAt.map { min(max(context.date.timeIntervalSince($0) / Self.duration, 0), 1) } ?? 0
       HStack(spacing: 5) {
         EyeView(open: 1 - sin(.pi * played), side: 16)
-        Text("Insomnia").font(.system(size: 13, weight: .medium))
+        Text("Insomnia").font(.system(size: 12.5, weight: .medium))
       }
     }
-    .foregroundStyle(
-      awake
-        ? AnyShapeStyle(
-          LinearGradient(colors: [Palette.amber, Palette.amberLight], startPoint: .leading, endPoint: .trailing))
-        : AnyShapeStyle(Palette.label)
-    )
+    .foregroundStyle(awake ? theme.accentBright : theme.muted)
     .contentShape(Rectangle())
     .onHover { inside in
       guard inside, startedAt == nil, panelMoves else { return }
       let start = Date()
       startedAt = start
-      // It plays to its end even if the pointer leaves, then rests until the next visit.
       DispatchQueue.main.asyncAfter(deadline: .now() + Self.duration + 0.05) {
         if startedAt == start { startedAt = nil }
       }
@@ -266,71 +288,117 @@ struct InsomniaLogo: View {
   }
 }
 
+/// Top-right floating glass pill grouping Settings and Quit with clean spacing around the divider
+/// so circular hover plates never overlap the hairline.
+struct TopActionPill: View {
+  let actions: PanelActions
+  @Environment(\.colorScheme) private var scheme
+
+  var body: some View {
+    let theme = Theme.forScheme(scheme)
+    HStack(spacing: 4) {
+      IconButton(symbol: "gearshape", help: tr("Settings (⌘,)"), size: 24, iconSize: 11.5, action: actions.showSettings)
+      Rectangle().fill(theme.rule).frame(width: 0.5, height: 12)
+      IconButton(
+        symbol: "power", help: tr("Quit Insomnia"), destructive: true, size: 24, iconSize: 11.5, action: actions.quit)
+    }
+    .padding(3)
+    .background(theme.surface, in: Capsule())
+    .overlay(Capsule().strokeBorder(theme.surfaceBorder, lineWidth: 0.75))
+  }
+}
+
 struct PanelView: View {
   let state: PanelState
   let actions: PanelActions
+  var appearance: AppAppearance = appAppearance()
+  var forcedScheme: ColorScheme? = nil  // overrides system scheme in snapshots or explicit dark/light
   var settings: PanelSettings? = nil  // set while the settings are shown
 
-  /// The panel's fill: dark translucent vibrancy live, opaque obsidian in snapshots.
-  private var backdrop: some View {
-    ZStack {
-      if stillPanel {
-        Palette.panelFill
-      } else {
-        VisualEffectBackground()
-        Palette.panelVibrantFill
-      }
-      if state.awake && settings == nil {
-        RadialGradient(colors: [Palette.amber.opacity(0.14), .clear], center: .top, startRadius: 0, endRadius: 210)
-      }
+  private var resolvedScheme: ColorScheme? {
+    if let forcedScheme { return forcedScheme }
+    switch appearance {
+    case .system: return nil
+    case .dark: return .dark
+    case .light: return .light
     }
-    .clipShape(RoundedRectangle(cornerRadius: 16))
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      if let settings {
-        SettingsView(settings: settings, actions: actions).zIndex(1)
-        Rectangle().fill(Palette.rule).frame(height: 0.5).padding(.top, 6)
-        HStack(spacing: 6) {
-          InsomniaLogo(awake: state.awake)
-          Text("· \(state.title)").font(.system(size: 11.5)).foregroundStyle(Palette.muted)
-          Spacer(minLength: 0)
-          IconButton(symbol: "power", help: tr("Quit Insomnia"), destructive: true, action: actions.quit)
-        }
-        .padding(.leading, 6).padding(.trailing, 2).padding(.top, 6)
-      } else {
-        AwakeEye(state: state, action: actions.toggleAwake)
-        DurationBar(state: state, select: actions.selectDuration)
-          .frame(maxWidth: .infinity).padding(.top, 10)
-        DisplayChip(state: state, action: actions.toggleDisplay)
-          .frame(maxWidth: .infinity).padding(.top, 10).padding(.bottom, 6)
+    PanelContent(state: state, actions: actions, appearance: appearance, settings: settings)
+      .id(polish)
+      .modifier(OptionalColorScheme(scheme: resolvedScheme))
+  }
+}
 
-        Rectangle().fill(Palette.rule).frame(height: 0.5).padding(.top, 6)
-        HStack(spacing: 10) {
-          InsomniaLogo(awake: state.awake)
-          Spacer(minLength: 0)
-          HStack(spacing: 2) {
-            IconButton(symbol: "gearshape", help: tr("Settings (⌘,)"), action: actions.showSettings)
-            IconButton(symbol: "power", help: tr("Quit Insomnia"), destructive: true, action: actions.quit)
-          }
-        }
-        .padding(.leading, 6).padding(.trailing, 2).padding(.top, 6)
+private struct OptionalColorScheme: ViewModifier {
+  let scheme: ColorScheme?
+
+  func body(content: Content) -> some View {
+    if let scheme {
+      content.environment(\.colorScheme, scheme)
+    } else {
+      content
+    }
+  }
+}
+
+private struct PanelContent: View {
+  let state: PanelState
+  let actions: PanelActions
+  let appearance: AppAppearance
+  let settings: PanelSettings?
+  @Environment(\.colorScheme) private var scheme
+
+  private var backdrop: some View {
+    let theme = Theme.forScheme(scheme)
+    return ZStack {
+      if stillPanel {
+        theme.panelOpaqueFill
+      } else {
+        VisualEffectBackground(appearance: appearance)
+        theme.panelVibrantFill
+      }
+      if state.awake && settings == nil {
+        RadialGradient(colors: [theme.washColor, .clear], center: .top, startRadius: 0, endRadius: 210)
       }
     }
-    .padding(10)
-    .frame(width: 264)
+    .clipShape(RoundedRectangle(cornerRadius: 20))
+  }
+
+  var body: some View {
+    let theme = Theme.forScheme(scheme)
+    ZStack(alignment: .topTrailing) {
+      VStack(alignment: .leading, spacing: 0) {
+        if let settings {
+          SettingsView(settings: settings, actions: actions).zIndex(1)
+          Rectangle().fill(theme.rule).frame(height: 0.5).padding(.top, 6)
+          HStack(spacing: 6) {
+            InsomniaLogo(awake: state.awake)
+            Text("· \(state.title)").font(.system(size: 11.5)).foregroundStyle(theme.muted)
+            Spacer(minLength: 0)
+            IconButton(symbol: "power", help: tr("Quit Insomnia"), destructive: true, action: actions.quit)
+          }
+          .padding(.leading, 6).padding(.trailing, 2).padding(.top, 6)
+        } else {
+          AwakeEye(state: state, action: actions.toggleAwake)
+          DurationBar(state: state, select: actions.selectDuration)
+            .frame(maxWidth: .infinity).padding(.top, 12)
+          DisplayChip(state: state, action: actions.toggleDisplay)
+            .padding(.top, 10)
+        }
+      }
+      .padding(14)
+
+      if settings == nil {
+        TopActionPill(actions: actions)
+          .padding(.top, 12).padding(.trailing, 12)
+      }
+    }
+    .frame(width: 272)
     .background { backdrop }
     .overlay {
-      // The outline catches a little light along the top edge.
-      RoundedRectangle(cornerRadius: 16).strokeBorder(
-        LinearGradient(
-          colors: [Color.white.opacity(0.20), Color.white.opacity(0.08)], startPoint: .top, endPoint: .bottom),
-        lineWidth: 0.5)
+      RoundedRectangle(cornerRadius: 20).strokeBorder(theme.panelRim, lineWidth: 0.75)
     }
-    // The lines look up their text themselves, and SwiftUI does not draw a view again while what it
-    // is given stays the same. A new language therefore builds them all anew.
-    .id(polish)
-    .environment(\.colorScheme, .dark)
   }
 }

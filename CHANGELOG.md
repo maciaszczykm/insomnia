@@ -5,11 +5,12 @@ released are listed under Unreleased.
 
 ## Unreleased
 
-- Timed awake presets (**∞**, **30m**, **1h**, **2h**) under the eye, with a live countdown arc
-  around the ring and remaining time shown beneath it.
-- Refreshed panel design: dark translucent macOS vibrancy, a cleaner radial amber eye disc, a
-  single-icon **Keep display on** toggle switch dimmed while off, row hover states, a red hover
-  on Quit, and a compact dedicated Settings pane.
+- Timed awake presets (**∞**, **30m**, **1h**, **2h**) with a seamless countdown ring and inline
+  status pill.
+- Warm Amber Glass redesign in **System**, **Dark**, and **Light** appearance (selectable in
+  Settings): refined almond eye geometry with smooth frame-by-frame animation, floating top-right
+  Settings/Quit pill, minimal floating duration pills, full-width **Keep display on** switch, and
+  a compact dedicated Settings pane.
 
 ## 1.2.1 — 2026-12-10
 

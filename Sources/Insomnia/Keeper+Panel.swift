@@ -24,11 +24,12 @@ extension Keeper {
     window.backgroundColor = .clear
     window.hasShadow = true
     window.level = .popUpMenu
-    window.appearance = NSAppearance(named: .darkAqua)
     window.collectionBehavior = [.transient, .ignoresCycle, .fullScreenAuxiliary]
     window.isReleasedWhenClosed = false
     window.contentView = hosting
     window.delegate = self
+    self.window = window
+    applyWindowAppearance()
 
     // Under the icon, left edges aligned, and kept on the screen.
     var origin = NSPoint(x: anchor.frame.minX, y: anchor.frame.minY - 5 - size.height)
@@ -113,6 +114,16 @@ extension Keeper {
     panelRefreshTimer = timer
   }
 
+  /// Applies the user's chosen appearance (system, dark, or light) to the open panel window.
+  func applyWindowAppearance() {
+    guard let window else { return }
+    switch appAppearance() {
+    case .system: window.appearance = nil
+    case .dark: window.appearance = NSAppearance(named: .darkAqua)
+    case .light: window.appearance = NSAppearance(named: .aqua)
+    }
+  }
+
   func makePanelView() -> PanelView {
     let awake = power.held != nil
     let remaining = awake ? awakeUntil.map { max(0, $0.timeIntervalSinceNow) } : nil
@@ -126,9 +137,11 @@ extension Keeper {
         toggleLogin: { [weak self] in self?.toggleLogin() },
         toggleShortcut: { [weak self] in self?.toggleShortcut() },
         setWhenOpened: { [weak self] opening in self?.setWhenOpened(opening) },
+        setAppearance: { [weak self] appearance in self?.setAppearance(appearance) },
         openDropdown: { [weak self] id in self?.openDropdown(id) },
         setLanguage: { [weak self] language in self?.setLanguage(language) },
         quit: { NSApp.terminate(nil) }),
+      appearance: appAppearance(),
       settings: settingsShown ? PanelSettings(dropdown: dropdown) : nil)
   }
 

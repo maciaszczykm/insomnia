@@ -49,8 +49,8 @@ rely on that, [build it yourself](#build-from-source).
   it always open on, or always off: **When opened** in its settings.
 - Turns on or off from any app with ⌃⌥I, once that is turned on in its settings.
 - Works from a terminal: `insomnia on`, `insomnia off`, `insomnia status`.
-- Speaks English and Polish. It follows your Mac's language unless you pick one in its settings
-  (the gear button), which also show its version.
+- Speaks English and Polish, and supports **System**, **Dark**, and **Light** appearance in its
+  settings (the gear button), which also show its version.
 
 In the open panel, space or return turns Insomnia on or off, ⌘, opens the settings and escape
 closes it.
