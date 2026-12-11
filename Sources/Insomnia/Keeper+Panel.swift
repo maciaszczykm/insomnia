@@ -52,6 +52,7 @@ extension Keeper {
       }
     }
     DispatchQueue.main.async { button.highlight(true) }
+    syncPanelRefreshTimer()
 
     // A click anywhere outside the panel closes it. Clicks in other apps only reach a global monitor.
     if let monitor = NSEvent.addGlobalMonitorForEvents(
@@ -76,6 +77,8 @@ extension Keeper {
     hosting = nil
     monitors.forEach(NSEvent.removeMonitor)
     monitors = []
+    panelRefreshTimer?.invalidate()
+    panelRefreshTimer = nil
     lastClose = Date()
     window.orderOut(nil)
     statusItem.button?.highlight(false)
@@ -98,12 +101,27 @@ extension Keeper {
     }
   }
 
+  /// Keeps the countdown label and progress ring fresh while the panel is open on a timed session.
+  func syncPanelRefreshTimer() {
+    panelRefreshTimer?.invalidate()
+    panelRefreshTimer = nil
+    guard window != nil, awakeUntil != nil else { return }
+    let timer = Timer(timeInterval: 15, repeats: true) { [weak self] _ in
+      self?.render()
+    }
+    RunLoop.main.add(timer, forMode: .common)
+    panelRefreshTimer = timer
+  }
+
   func makePanelView() -> PanelView {
-    PanelView(
-      state: PanelState(awake: power.held != nil, display: keepDisplayOn()),
+    let awake = power.held != nil
+    let remaining = awake ? awakeUntil.map { max(0, $0.timeIntervalSinceNow) } : nil
+    return PanelView(
+      state: PanelState(awake: awake, display: keepDisplayOn(), duration: awakeDuration, remaining: remaining),
       actions: PanelActions(
         toggleAwake: { [weak self] in self?.toggleAwake() },
         toggleDisplay: { [weak self] in self?.toggleDisplay() },
+        selectDuration: { [weak self] duration in self?.selectDuration(duration) },
         showSettings: { [weak self] in self?.showSettings() },
         toggleLogin: { [weak self] in self?.toggleLogin() },
         toggleShortcut: { [weak self] in self?.toggleShortcut() },

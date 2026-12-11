@@ -32,6 +32,12 @@ let polishText: [String: String] = [
   "Your Mac and its display stay awake": "Mac i jego ekran nie zasypiają",
   "Your Mac stays awake, its display may sleep": "Mac nie zasypia, ekran może się wygasić",
   "Your Mac sleeps as usual": "Mac zasypia jak zwykle",
+  "Mac & display": "Mac i ekran",
+  "Mac only": "tylko Mac",
+  "Keep awake indefinitely": "Czuwaj bez limitu czasu",
+  "Keep awake for 30 minutes": "Czuwaj przez 30 minut",
+  "Keep awake for 1 hour": "Czuwaj przez 1 godzinę",
+  "Keep awake for 2 hours": "Czuwaj przez 2 godziny",
   "Closing the lid still puts a MacBook to sleep.": "Zamknięcie pokrywy nadal usypia MacBooka.",
   "Keep display on": "Nie wygaszaj ekranu",
   "Off: the display may sleep and lock while the Mac stays awake":

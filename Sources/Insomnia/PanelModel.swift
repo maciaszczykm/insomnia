@@ -7,6 +7,14 @@ import ServiceManagement
 struct PanelState: Equatable {
   var awake = keepAwake()
   var display = keepDisplayOn()
+  var duration: AwakeDuration = .forever
+  var remaining: TimeInterval? = nil  // set while awake with a timed duration
+
+  /// Fraction of the timed duration remaining, from 0 to 1, or nil when not timed.
+  var progress: Double? {
+    guard awake, let remaining, let total = duration.seconds, total > 0 else { return nil }
+    return min(max(remaining / total, 0), 1)
+  }
 
   /// Which of the two it is, in a word.
   var title: String { tr(awake ? "Awake" : "Off") }
@@ -20,6 +28,10 @@ struct PanelState: Equatable {
   /// What that means for the Mac, in a line.
   var note: String {
     guard awake else { return tr("Your Mac sleeps as usual") }
+    if let remaining, duration.seconds != nil {
+      let scope = tr(display ? "Mac & display" : "Mac only")
+      return "\(formatRemaining(remaining)) · \(scope)"
+    }
     return tr(display ? "Your Mac and its display stay awake" : "Your Mac stays awake, its display may sleep")
   }
 }
@@ -28,6 +40,7 @@ struct PanelState: Equatable {
 struct PanelActions {
   var toggleAwake: () -> Void = {}
   var toggleDisplay: () -> Void = {}
+  var selectDuration: (AwakeDuration) -> Void = { _ in }
   var showSettings: () -> Void = {}  // shows the settings, or hides them
   var toggleLogin: () -> Void = {}
   var toggleShortcut: () -> Void = {}

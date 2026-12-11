@@ -52,3 +52,45 @@ func whenOpened(in source: SettingsSource = settings) -> Opening {
 func awakeAtStart(_ opening: Opening, left: Bool, askedOn: Bool) -> Bool {
   askedOn || opening == .on || (opening == .asLeft && left)
 }
+
+/// How long to keep the Mac awake when turned on from the panel.
+enum AwakeDuration: String, CaseIterable, Equatable {
+  case forever = "forever"
+  case minutes30 = "30m"
+  case hour1 = "1h"
+  case hours2 = "2h"
+
+  /// How many seconds to stay awake, or nil for indefinitely.
+  var seconds: TimeInterval? {
+    switch self {
+    case .forever: nil
+    case .minutes30: 30 * 60
+    case .hour1: 60 * 60
+    case .hours2: 2 * 60 * 60
+    }
+  }
+
+  /// Short label shown on the panel's duration pills.
+  var label: String {
+    switch self {
+    case .forever: "∞"
+    case .minutes30: "30m"
+    case .hour1: "1h"
+    case .hours2: "2h"
+    }
+  }
+}
+
+/// Formats remaining time for a timed awake session, rounded up to the nearest minute.
+func formatRemaining(_ remaining: TimeInterval) -> String {
+  let minutes = max(1, Int(ceil(remaining / 60)))
+  let span: String
+  if minutes >= 60 {
+    let hours = minutes / 60
+    let rest = minutes % 60
+    span = rest == 0 ? "\(hours)h" : "\(hours)h \(rest)m"
+  } else {
+    span = "\(minutes)m"
+  }
+  return polish ? "pozostało \(span)" : "\(span) left"
+}

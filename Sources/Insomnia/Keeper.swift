@@ -24,6 +24,10 @@ final class Keeper: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var dropdown: String?  // the id of the setting whose menu is open
   var lastClose = Date.distantPast
   let power = PowerHold()
+  var awakeDuration: AwakeDuration = .forever
+  var awakeUntil: Date?  // set while awake for a timed duration
+  var awakeTimer: Timer?  // fires at awakeUntil to turn Insomnia off
+  var panelRefreshTimer: Timer?  // refreshes countdown while the panel is open
   var eyeOpen: CGFloat = 0  // 0 while the menu bar's eye is shut, 1 while it is open
   var eyeAnimation: Timer?
 

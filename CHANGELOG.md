@@ -5,6 +5,12 @@ released are listed under Unreleased.
 
 ## Unreleased
 
+- Timed awake presets (**∞**, **30m**, **1h**, **2h**) under the eye, with a live countdown arc
+  around the ring and remaining time shown beneath it.
+- Refreshed panel design: dark translucent macOS vibrancy, a cleaner radial amber eye disc, a
+  single-icon **Keep display on** toggle switch dimmed while off, row hover states, a red hover
+  on Quit, and a compact dedicated Settings pane.
+
 ## 1.2.1 — 2026-12-10
 
 - The eye in the menu bar is a little narrower and drawn with a lighter line, closer to the icons

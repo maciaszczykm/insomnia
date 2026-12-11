@@ -49,6 +49,13 @@ func runDebugCommands() {
       if arguments.contains("--on") { state.awake = true }
       if arguments.contains("--off") { state.awake = false }
       if arguments.contains("--no-display") { state.display = false }
+      // --duration 30m|1h|2h shows a timed awake session partway through.
+      if let at = arguments.firstIndex(of: "--duration"), arguments.count > at + 1,
+        let duration = AwakeDuration(rawValue: arguments[at + 1]), let total = duration.seconds
+      {
+        state.duration = duration
+        if state.awake { state.remaining = total * 0.72 }
+      }
       // --dropdown opening or language opens that setting's menu, with --settings.
       var snapshotDropdown: String?
       if let at = arguments.firstIndex(of: "--dropdown"), arguments.count > at + 1 {

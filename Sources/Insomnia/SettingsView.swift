@@ -1,18 +1,41 @@
-// The settings, which open in the panel above its footer.
+// The settings, shown as a compact pane in place of the main controls.
 
 import AppKit
 import SwiftUI
 
-/// The settings: one line per setting, led by its icon. What a setting does in more words shows
-/// when the pointer rests on it.
+/// The settings: a back header with the version, and one line per setting. What a setting does
+/// in more words shows when the pointer rests on it.
 struct SettingsView: View {
   let settings: PanelSettings
   let actions: PanelActions
+  @ViewState private var backHovered = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(tr("Settings")).font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.label)
-        .padding(.bottom, 4)
+      HStack(spacing: 8) {
+        Button(action: actions.showSettings) {
+          HStack(spacing: 4) {
+            Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold))
+            Text(tr("Settings")).font(.system(size: 13, weight: .semibold))
+          }
+          .foregroundStyle(backHovered ? Palette.amber : Palette.text)
+          .padding(.horizontal, 4).padding(.vertical, 3)
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { backHovered = $0 }
+        .help(tr("Close Settings"))
+        Spacer(minLength: 0)
+        if let version = appVersion() {
+          Text("v\(version)").font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.label)
+            .padding(.horizontal, 7).padding(.vertical, 2)
+            .background(Palette.surface, in: Capsule())
+        }
+      }
+      .padding(.horizontal, 2).padding(.bottom, 4)
+
+      Rectangle().fill(Palette.rule).frame(height: 0.5).padding(.bottom, 4)
+
       ToggleLine(
         icon: "person.crop.circle", title: tr("Open at login"), on: settings.login, action: actions.toggleLogin)
       ToggleLine(
@@ -21,24 +44,23 @@ struct SettingsView: View {
       dropdown(
         "sunrise", tr("When opened"), note: tr("Whether Insomnia is on when it opens"), id: "opening")
       dropdown("globe", tr("Language"), id: "language")
-      Text(["Insomnia", appVersion()].compactMap { $0 }.joined(separator: " "))
-        .font(.system(size: 11)).foregroundStyle(Palette.muted).padding(.top, 6)
     }
-    .padding(.horizontal, 6).padding(.top, 10).padding(.bottom, 2)
+    .padding(.top, 2).padding(.bottom, 2)
     .overlayPreferenceValue(DropdownAnchor.self) { anchor in
       if let anchor, let open = settings.dropdown {
         GeometryReader { space in
           let button = space[anchor]
           let items = choices(open)
           let picked = CGFloat(items.firstIndex(where: \.on) ?? 0)
+          let menuHeight = CGFloat(items.count) * DropdownMenu.itemHeight + 2 * DropdownMenu.inset
+          let idealY = button.minY - DropdownMenu.inset - picked * DropdownMenu.itemHeight
+          let clampedY = min(max(idealY, 0), max(0, space.size.height - menuHeight + 24))
           ZStack(alignment: .topTrailing) {
             // A click anywhere else in the settings puts the menu away.
             Color.clear.contentShape(Rectangle()).onTapGesture { actions.openDropdown(nil) }
             // The menu lies over its button with the picked choice where the button's text is.
             DropdownMenu(choices: items, width: button.width) { actions.openDropdown(nil) }
-              .offset(
-                x: button.maxX - space.size.width,
-                y: button.minY - DropdownMenu.inset - picked * DropdownMenu.itemHeight)
+              .offset(x: button.maxX - space.size.width, y: clampedY)
           }
         }
       }
@@ -62,24 +84,10 @@ struct SettingsView: View {
   /// A setting's line with the choice picked, which opens a menu of the others.
   private func dropdown(_ icon: String, _ title: String, note: String? = nil, id: String) -> some View {
     let open = settings.dropdown == id
-    return HStack(spacing: 8) {
-      SettingLabel(icon: icon, title: title)
-      Spacer(minLength: 0)
-      Button(action: { actions.openDropdown(open ? nil : id) }) {
-        HStack(spacing: 5) {
-          Text(choices(id).first(where: \.on)?.label ?? "").font(.system(size: 12, weight: .medium))
-            .foregroundStyle(Palette.text)
-          Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
-            .foregroundStyle(Palette.key)
-        }
-        .padding(.horizontal, 10).frame(height: DropdownMenu.itemHeight)
-        .background(Palette.lit, in: RoundedRectangle(cornerRadius: 8))
-        .contentShape(Rectangle())
-      }
-      .buttonStyle(.plain)
-      .anchorPreference(key: DropdownAnchor.self, value: .bounds) { open ? $0 : nil }
+    return DropdownRow(
+      icon: icon, title: title, value: choices(id).first(where: \.on)?.label ?? "", note: note, open: open
+    ) {
+      actions.openDropdown(open ? nil : id)
     }
-    .padding(.vertical, 3).contentShape(Rectangle())
-    .help(note ?? "")
   }
 }
